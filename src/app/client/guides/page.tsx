@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Play, BookOpen, Clock, ChevronRight, Flame, Droplets, Zap, Wind, Truck, Wrench, X } from 'lucide-react';
 

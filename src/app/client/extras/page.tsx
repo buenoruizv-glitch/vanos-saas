@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { ShoppingBag, Plus, Check, Star, ChevronRight } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils/format';

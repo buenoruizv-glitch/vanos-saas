@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { Phone, AlertCircle, MapPin, Shield, ChevronRight, MessageCircle, Wrench, CheckCircle2 } from 'lucide-react';

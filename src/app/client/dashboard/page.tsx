@@ -1,11 +1,15 @@
 'use client';
 
+import { useState } from 'react';
+import Link from 'next/link';
 import {
   MapPin, Calendar, Truck, Fuel, Droplets, Zap, Wind, Thermometer,
-  Clock, ChevronRight, Star, ShoppingBag, BookOpen, Phone
+  Clock, ChevronRight, Star, ShoppingBag, BookOpen, Phone, X
 } from 'lucide-react';
 
 export default function ClientDashboard() {
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [rating, setRating] = useState(0);
   const rentalDays = { current: 4, total: 10 };
   const progressPercent = (rentalDays.current / rentalDays.total) * 100;
 
@@ -76,30 +80,96 @@ export default function ClientDashboard() {
           Acciones rápidas
         </h3>
         {[
-          { icon: BookOpen, label: 'Guías del vehículo', desc: 'Gas, agua, electricidad, conducción', color: '#6366f1' },
-          { icon: ShoppingBag, label: 'Marketplace de extras', desc: 'WiFi, sillas, camping...', color: '#10b981' },
-          { icon: Star, label: 'Valorar experiencia', desc: 'Cuéntanos cómo va tu viaje', color: '#f59e0b' },
-          { icon: Phone, label: 'Asistencia 24h', desc: 'Llamada directa con soporte', color: '#ef4444' },
-        ].map((action) => (
-          <button
-            key={action.label}
-            className="w-full flex items-center gap-4 p-4 rounded-xl text-left transition-all"
-            style={{ background: 'var(--surface-1)', border: '1px solid var(--border-subtle)', cursor: 'pointer' }}
-          >
+          { icon: BookOpen, label: 'Guías del vehículo', desc: 'Gas, agua, electricidad, conducción', color: '#6366f1', href: '/client/guides' },
+          { icon: ShoppingBag, label: 'Marketplace de extras', desc: 'WiFi, sillas, camping...', color: '#10b981', href: '/client/extras' },
+          { icon: Star, label: 'Valorar experiencia', desc: 'Cuéntanos cómo va tu viaje', color: '#f59e0b', action: () => setShowReviewModal(true) },
+          { icon: Phone, label: 'Asistencia 24h', desc: 'Llamada directo con soporte', color: '#ef4444', href: '/client/emergency' },
+        ].map((action) => {
+          const content = (
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: `${action.color}14`, border: `1px solid ${action.color}25` }}
+              className="w-full flex items-center gap-4 p-4 rounded-xl text-left transition-all hover:translate-x-1"
+              style={{ background: 'var(--surface-1)', border: '1px solid var(--border-subtle)', cursor: 'pointer' }}
             >
-              <action.icon size={18} style={{ color: action.color }} />
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style={{ background: `${action.color}14`, border: `1px solid ${action.color}25` }}
+              >
+                <action.icon size={18} style={{ color: action.color }} />
+              </div>
+              <div className="flex-1">
+                <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{action.label}</div>
+                <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>{action.desc}</div>
+              </div>
+              <ChevronRight size={16} style={{ color: 'var(--text-tertiary)' }} />
             </div>
-            <div className="flex-1">
-              <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{action.label}</div>
-              <div className="text-xs" style={{ color: 'var(--text-tertiary)' }}>{action.desc}</div>
-            </div>
-            <ChevronRight size={16} style={{ color: 'var(--text-tertiary)' }} />
-          </button>
-        ))}
+          );
+
+          if (action.href) {
+            return (
+              <Link key={action.label} href={action.href} style={{ textDecoration: 'none', display: 'block' }}>
+                {content}
+              </Link>
+            );
+          }
+
+          return (
+            <button key={action.label} onClick={action.action} className="w-full" style={{ background: 'none', border: 'none', padding: 0 }}>
+              {content}
+            </button>
+          );
+        })}
       </div>
+
+      {/* Review Modal */}
+      {showReviewModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-6 shadow-2xl animate-scale-in">
+            <div className="flex justify-between items-start mb-6">
+              <div>
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white">¿Cómo va tu viaje?</h3>
+                <p className="text-sm text-zinc-500">Tu valoración nos ayuda a mejorar</p>
+              </div>
+              <button 
+                onClick={() => setShowReviewModal(false)}
+                className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
+                style={{ color: 'var(--text-tertiary)' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="flex justify-center gap-3 mb-8">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setRating(s)}
+                  className="transition-transform active:scale-90"
+                >
+                  <Star
+                    size={32}
+                    fill={s <= rating ? "#f59e0b" : "transparent"}
+                    style={{ color: s <= rating ? "#f59e0b" : "var(--text-tertiary)" }}
+                  />
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={() => {
+                setShowReviewModal(false);
+                setRating(0);
+                alert('¡Gracias por tu valoración!');
+              }}
+              className="w-full py-4 rounded-2xl font-bold bg-amber-500 hover:bg-amber-600 text-white transition-all shadow-lg active:scale-[0.98]"
+              disabled={rating === 0}
+              style={{ opacity: rating === 0 ? 0.5 : 1 }}
+            >
+              Enviar valoración
+            </button>
+          </div>
+        </div>
+      )}
+
 
       {/* Weather widget */}
       <div

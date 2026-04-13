@@ -4,7 +4,7 @@ import Stripe from 'stripe';
 // Las Secret Keys deben mantenerse seguras en el servidor (en Vercel configuraremos esto en Settings > Environment Variables)
 // Fallback con un "Dummy Key" para que el type-checker no sufra en build. 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_mocked_for_build', {
-  apiVersion: '2025-02-24.acacia',
+  apiVersion: '2026-03-25.dahlia',
   typescript: true,
 });
 

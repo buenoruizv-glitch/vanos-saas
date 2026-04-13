@@ -1,9 +1,8 @@
-'use client';
-
+import { useState } from 'react';
 import { ShoppingBag, Plus, Check, Star, ChevronRight } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils/format';
 
-const extras = [
+const INITIAL_EXTRAS = [
   { id: 1, name: 'WiFi 4G Portátil', description: 'Router con 50GB · Cobertura en toda España', price: 8, unit: 'día', popular: true, added: false },
   { id: 2, name: 'Pack Camping Premium', description: 'Mesa, 4 sillas plegables, barbacoa', price: 12, unit: 'día', popular: true, added: true },
   { id: 3, name: 'Bicicletas plegables (x2)', description: 'Con portabicis trasero incluido', price: 18, unit: 'día', popular: false, added: false },
@@ -13,6 +12,12 @@ const extras = [
 ];
 
 export default function ClientExtrasPage() {
+  const [extras, setExtras] = useState(INITIAL_EXTRAS);
+  
+  const toggleExtra = (id: number) => {
+    setExtras(prev => prev.map(e => e.id === id ? { ...e, added: !e.added } : e));
+  };
+
   const addedExtras = extras.filter((e) => e.added);
   const total = addedExtras.reduce((s, e) => s + e.price * (e.unit === 'reserva' ? 1 : 10), 0);
 
@@ -27,17 +32,17 @@ export default function ClientExtrasPage() {
 
       {addedExtras.length > 0 && (
         <div
-          className="p-4 rounded-xl animate-fade-in"
+          className="p-4 rounded-xl animate-fade-in flex items-center justify-between"
           style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.15)' }}
         >
-          <div className="flex items-center justify-between">
+          <div>
             <span className="text-sm font-semibold" style={{ color: '#10b981' }}>
               Tus extras ({addedExtras.length})
             </span>
-            <span className="text-sm font-bold" style={{ color: '#10b981' }}>
-              +{formatCurrency(total)}
-            </span>
           </div>
+          <span className="text-sm font-bold" style={{ color: '#10b981' }}>
+            +{formatCurrency(total)}
+          </span>
         </div>
       )}
 
@@ -45,7 +50,7 @@ export default function ClientExtrasPage() {
         {extras.map((extra) => (
           <div
             key={extra.id}
-            className="p-4 rounded-xl flex items-center gap-4"
+            className="p-4 rounded-xl flex items-center gap-4 transition-all"
             style={{
               background: extra.added ? 'rgba(16,185,129,0.04)' : 'var(--surface-1)',
               border: `1px solid ${extra.added ? 'rgba(16,185,129,0.2)' : 'var(--border-subtle)'}`,
@@ -55,14 +60,14 @@ export default function ClientExtrasPage() {
               className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
               style={{ background: 'var(--surface-3)' }}
             >
-              <ShoppingBag size={20} style={{ color: 'var(--text-tertiary)' }} />
+              <ShoppingBag size={20} style={{ color: extra.added ? '#10b981' : 'var(--text-tertiary)' }} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{extra.name}</span>
                 {extra.popular && (
-                  <div className="badge" style={{ color: '#f59e0b', background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.2)', fontSize: '0.6rem' }}>
-                    <Star size={8} />Popular
+                  <div className="badge flex items-center gap-1" style={{ color: '#f59e0b', background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.2)', fontSize: '0.6rem' }}>
+                    <Star size={8} fill="#f59e0b" />Popular
                   </div>
                 )}
               </div>
@@ -72,7 +77,8 @@ export default function ClientExtrasPage() {
               </div>
             </div>
             <button
-              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+              onClick={() => toggleExtra(extra.id)}
+              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all active:scale-90"
               style={{
                 background: extra.added ? '#10b981' : 'var(--surface-3)',
                 border: `1px solid ${extra.added ? '#10b981' : 'var(--border-default)'}`,
@@ -91,3 +97,4 @@ export default function ClientExtrasPage() {
     </div>
   );
 }
+

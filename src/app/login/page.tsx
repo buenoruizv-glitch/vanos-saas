@@ -7,29 +7,46 @@ import { ShieldCheck, User, Truck, ChevronRight, Lock, KeyRound, Mail, LogIn, Gl
 import { getFirebaseAuth } from '@/lib/firebase/config';
 import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from 'firebase/auth';
 
-const DEMO_USERS = {
+import type { UserProfile } from '@/lib/types';
+
+const DEMO_USERS: Record<string, UserProfile> = {
   admin: {
-    uid: 'admin1',
+    id: 'admin1',
+    firebaseUid: 'admin1',
     email: 'admin@vanos.test',
-    displayName: 'Carlos Martínez',
+    name: 'Carlos Martínez',
     role: 'admin',
     tenantId: 'tenant1',
+    isActive: true,
+    language: 'es',
+    createdAt: new Date(),
+    updatedAt: new Date()
   },
   worker: {
-    uid: 'worker1',
+    id: 'worker1',
+    firebaseUid: 'worker1',
     email: 'worker@vanos.test',
-    displayName: 'Juan T. (Logística)',
+    name: 'Juan T. (Logística)',
     role: 'worker',
     tenantId: 'tenant1',
+    isActive: true,
+    language: 'es',
+    createdAt: new Date(),
+    updatedAt: new Date()
   },
   client: {
-    uid: 'client1',
+    id: 'client1',
+    firebaseUid: 'client1',
     email: 'client@vanos.test',
-    displayName: 'María García',
+    name: 'María García',
     role: 'client',
     tenantId: 'tenant1',
+    isActive: true,
+    language: 'es',
+    createdAt: new Date(),
+    updatedAt: new Date()
   },
-} as const;
+};
 
 export default function LoginPage() {
   const router = useRouter();
@@ -61,11 +78,16 @@ export default function LoginPage() {
       
       setDemoMode(false);
       setUser({
-        uid: fbUser.uid,
+        id: fbUser.uid,
+        firebaseUid: fbUser.uid,
         email: fbUser.email || '',
-        displayName: fbUser.displayName || email.split('@')[0],
+        name: fbUser.displayName || email.split('@')[0],
         role: assignedRole,
-        tenantId: 'tenant1'
+        tenantId: 'tenant1',
+        isActive: true,
+        language: 'es',
+        createdAt: new Date(),
+        updatedAt: new Date()
       });
 
       router.push('/admin/dashboard');
@@ -88,7 +110,6 @@ export default function LoginPage() {
       const user = DEMO_USERS[role];
       document.cookie = `vanos-role=${role}; path=/; max-age=86400`;
       
-      // @ts-ignore
       setUser(user);
       router.refresh();
 

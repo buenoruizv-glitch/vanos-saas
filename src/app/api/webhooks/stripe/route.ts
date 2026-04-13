@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 // Configurar fallback si faltan claves temporales
 const stripeUrl = process.env.STRIPE_SECRET_KEY || 'sk_test_mocked_for_build';
 const stripe = new Stripe(stripeUrl, {
-  apiVersion: '2025-02-24.acacia',
+  apiVersion: '2026-03-25.dahlia',
   typescript: true,
 });
 
